@@ -197,6 +197,10 @@ The Python test suite requires at least **80% coverage** in CI. The XML report i
 
 ## Release history
 
+### 1.2.3
+
+Fix lifetime counter labels and grouping in the bundled dashboard and omit system-disk counter placeholders. No changes to SMART collection or entity registry behavior.
+
 ### 1.2.2
 
 Add ATA Device Statistics fallback and capability-aware lifetime disk counter discovery, translated unsupported-counter indicators in the bundled card, and disk serial redaction in diagnostics. Update CI and signed releases to Node.js 24 LTS.

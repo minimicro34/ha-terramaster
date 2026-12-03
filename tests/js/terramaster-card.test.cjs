@@ -163,3 +163,35 @@ test('unsupported counter label follows Home Assistant language', () => {
   assert.match(instance.shadowRoot.innerHTML,/Not supported/);
   assert.doesNotMatch(instance.shadowRoot.innerHTML,/Non supporté/);
 });
+
+
+test('groups lifetime placeholders with their disk and omits system disk counters', () => {
+  const instance=createCard({entry_id:'nas-one'});
+  const model=(name,read,written)=>({state:'WD Red',attributes:{
+    friendly_name:name,total_read_support:read,total_written_support:written
+  }});
+  const fixture=[
+    ['sensor.disk_sdb_modele','nas_disk_sdb_model',model('DISK sdb Modèle','not_supported','not_supported')],
+    ['sensor.disk_sdc_modele','nas_disk_sdc_model',model('DISK sdc Modèle','supported','supported')],
+    ['sensor.system_disk_sda_modele','nas_disk_sda_model',model('System disk sda Modèle','unknown','unknown')],
+    ['sensor.disk_sdb_role','nas_disk_sdb_role',{state:'user',attributes:{}}],
+    ['sensor.disk_sdc_role','nas_disk_sdc_role',{state:'user',attributes:{}}],
+    ['sensor.system_disk_sda_role','nas_disk_sda_role',{state:'system',attributes:{}}],
+    ['sensor.disk_sdc_lues','nas_disk_sdc_total_read_aabb',{state:'3263.5',attributes:{friendly_name:'DISK sdc Données lues',unit_of_measurement:'GB'}}],
+    ['sensor.disk_sdb_temperature','nas_disk_sdb_temperature',{state:'23',attributes:{friendly_name:'DISK sdb Température'}}],
+    ['sensor.disk_sdc_ecrites','nas_disk_sdc_total_written_aabb',{state:'18127.3',attributes:{friendly_name:'DISK sdc Données écrites',unit_of_measurement:'GB'}}]
+  ];
+  instance._registryEntries=fixture.map(([entity_id,unique_id])=>({entity_id,unique_id}));
+  instance.hass={language:'fr',states:Object.fromEntries(fixture.map(([id,,state])=>[id,state]))};
+  const html=instance.shadowRoot.innerHTML;
+  assert.equal((html.match(/Non supporté/g)||[]).length,2);
+  assert.doesNotMatch(html,/Indéterminé/);
+  assert.doesNotMatch(html,/DISK sdb Modèle<small>Données/);
+  assert.match(html,/DISK sdb Données lues<\/div><span>Non supporté/);
+  assert.match(html,/DISK sdb Données écrites<\/div><span>Non supporté/);
+  assert.ok(html.indexOf('DISK sdb Température')<html.indexOf('DISK sdb Données lues'));
+  assert.ok(html.indexOf('DISK sdb Données écrites')<html.indexOf('DISK sdc Modèle'));
+  assert.match(html,/3,26 To/);
+  assert.match(html,/18,13 To/);
+  assert.match(html,/Disques et SMART \(11\)/);
+});

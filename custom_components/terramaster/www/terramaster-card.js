@@ -90,23 +90,46 @@ class TerraMasterCard extends HTMLElement {
     const supportLabel=(key,state)=>this._hass.localize?.(
       'component.terramaster.entity.sensor.disk_model.state_attributes.'+key+'_support.state.'+state
     ) || (state==='not_supported'?(french?'Non supporté':'Not supported'):(french?'Indéterminé':'Unknown'));
-    const diskRows=[];
+    const diskKey=(uid)=>uid.match(/^(.*_disk_[^_]+)_/)?.[1];
+    const diskRows=new Map();
     for (const [,s,uid] of entities) {
       if (!valid(s) || !/_disk_.*_model$/.test(uid)) continue;
+      const base=diskKey(uid);
+      if (!base) continue;
+      const role=entities.find(([, ,id])=>[base+'_role',base+'_storage_role',base+'_role_du_stockage'].includes(id))?.[1];
+      if (role?.state==='system') continue;
+      const diskName=base.slice(base.lastIndexOf('_disk_')+6);
       for (const key of ['total_read','total_written']) {
         const support=s.attributes?.[key+'_support'];
         if (!['not_supported','unknown'].includes(support)) continue;
-        const prefix=uid.replace(/_model$/,'')+'_'+key;
+        const prefix=base+'_'+key;
         if (entities.some(([,state,id])=>(id===prefix||id.startsWith(prefix+'_'))&&valid(state))) continue;
         const label=this._hass.localize?.('component.terramaster.entity.sensor.'+key+'.name')
           || (key==='total_read'?(french?'Données lues':'Total read'):(french?'Données écrites':'Total written'));
-        diskRows.push(`<div class="item"><div>${esc(s.attributes?.friendly_name||uid)}<small>${esc(label)}</small></div><span>${esc(supportLabel(key,support))}</span></div>`);
+        const rows=diskRows.get(base)||[];
+        rows.push(`<div class="item"><div>${esc('DISK '+diskName+' '+label)}</div><span>${esc(supportLabel(key,support))}</span></div>`);
+        diskRows.set(base,rows);
       }
     }
     const lookup=(suffix)=>entities.find(([, ,uid])=>uid.endsWith('_'+suffix))?.[1];
     const name=this.config?.title || (valid(lookup('model')) ? lookup('model').state : null) || 'TerraMaster NAS';
     const tile=(label,key,unit='',meter=false)=>{const s=lookup(key);if(!valid(s))return '';return `<div class="tile"><div class="label">${esc(label)}</div><div class="value">${esc(key==='uptime'?formatDuration(s.state):formatReading(s.state)[0])}${key==='uptime'?'':esc(unit)}</div>${meter?`<div class="meter"><div class="fill" style="width:${pct(s)}%"></div></div>`:''}</div>`;};
-    const group=(label,filter,extra=[])=>{const items=entities.filter(([, ,uid])=>filter(uid)).filter(([,s])=>valid(s));if(!items.length&&!extra.length)return '';return `<details class="accordion" data-section="${esc(label)}" ${expanded.has(label)?'open':''}><summary class="section">${esc(label)} (${items.length+extra.length})</summary><div class="rows">${items.map(([id,s])=>`<div class="item"><div>${esc(s.attributes?.friendly_name||id)}<small>${esc(id)}</small></div><span>${esc(/_disk_/.test(id) && /durée de fonctionnement|power.on|operating.time|runtime/i.test(s.attributes?.friendly_name||id) && ['d','j','days'].includes(s.attributes?.unit_of_measurement) ? formatDuration(s.state) : formatReading(s.state,s.attributes?.unit_of_measurement||'').join(' '))}</span></div>`).join('')}${extra.join('')}</div></details>`;};
+    const itemRow=([id,s])=>`<div class="item"><div>${esc(s.attributes?.friendly_name||id)}<small>${esc(id)}</small></div><span>${esc(/_disk_/.test(id) && /durée de fonctionnement|power.on|operating.time|runtime/i.test(s.attributes?.friendly_name||id) && ['d','j','days'].includes(s.attributes?.unit_of_measurement) ? formatDuration(s.state) : formatReading(s.state,s.attributes?.unit_of_measurement||'').join(' '))}</span></div>`;
+    const group=(label,filter,extra)=>{
+      const items=entities.filter(([, ,uid])=>filter(uid)).filter(([,s])=>valid(s));
+      let rows=items.map(itemRow);
+      if (extra) {
+        const byDisk=new Map();
+        for (const item of items) {
+          const key=diskKey(item[2])||item[2];
+          if (!byDisk.has(key)) byDisk.set(key,[]);
+          byDisk.get(key).push(itemRow(item));
+        }
+        rows=[...byDisk].flatMap(([key,items])=>[...items,...(extra.get(key)||[])]);
+      }
+      if (!rows.length) return '';
+      return `<details class="accordion" data-section="${esc(label)}" ${expanded.has(label)?'open':''}><summary class="section">${esc(label)} (${rows.length})</summary><div class="rows">${rows.join('')}</div></details>`;
+    };
     const html=`<style>${STYLES}</style><ha-card><div class="header"><div><div class="title">${esc(name)}</div><div class="subtitle">TOS ${esc(lookup('tos_version')?.state)} · ${esc(lookup('cpu_model')?.state)}</div></div><div class="status">${entities.length?'● Connecté':'● Aucune entité détectée'}</div></div>
     <div class="grid">${tile('CPU','cpu_usage',' %',true)}${tile('Mémoire','memory_usage',' %',true)}${tile('Température','temperature',' °C')}${tile('Stockage','disk_usage',' %',true)}${tile('Disponibilité','uptime',' j')}${tile('Partages','shared_folders_page')}</div>
     ${group('Disques et SMART',id=>/_disk_/.test(id),diskRows)}${group('RAID',id=>/_raid_/.test(id))}${group('Volumes',id=>/_volume_/.test(id))}${group('Réseau',id=>/_network_/.test(id))}${group('Services',id=>/_(ssh|telnet|snmp)_service$/.test(id))}
