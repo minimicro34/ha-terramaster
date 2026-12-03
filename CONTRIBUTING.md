@@ -19,18 +19,14 @@ source .venv/bin/activate
 python -m pip install -r requirements_test.txt
 ```
 
-Use Python 3.14, matching the CI workflow. Node.js 22 is needed for the bundled Lovelace card tests.
+Use Python 3.14, matching the CI workflow. Use Node.js 24 LTS for the bundled Lovelace card tests, matching CI.
 
 ## Validation
 
 Before submitting a change, run:
 
 ```bash
-ruff check .
-mypy custom_components/terramaster
-pytest --cov=custom_components.terramaster --cov-report=term-missing --cov-report=xml --cov-fail-under=80
-node --check custom_components/terramaster/www/terramaster-card.js
-node --test tests/js/*.test.cjs
+make check PYTHON=python
 ```
 
 All checks must pass before submitting a pull request. Python coverage must remain at or above **80%**. The generated `coverage.xml` report is local and is not committed.
@@ -43,6 +39,12 @@ GitHub Actions also runs:
 - JavaScript syntax and Node.js card tests
 - Home Assistant Hassfest
 - HACS validation
+
+## Releases
+
+Maintainers prepare the release version in `custom_components/terramaster/manifest.json`, add the corresponding version and comparison reference to `CHANGELOG.md`, and update the README where applicable.
+
+After merging the validated changes into `main`, use the **Signed release** GitHub Actions workflow. The version input must include the leading `v` and match the manifest; the prerelease flag must match the tag. Run with `dry_run` enabled to verify signing and generated notes without publishing, then disable it to publish the signed tag and release. The workflow derives automated validation metrics from its own test results; manual hardware validation must be documented separately and accurately.
 
 ## Translations
 

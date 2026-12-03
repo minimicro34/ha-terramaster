@@ -1,5 +1,6 @@
 """Tests for dynamic TerraMaster storage sensors."""
 
+from dataclasses import replace
 from unittest.mock import Mock, patch
 
 from homeassistant.const import (
@@ -60,7 +61,9 @@ async def test_dynamic_storage_devices(hass: HomeAssistant) -> None:
             TerraMasterDisk(
                 name="sdb",
                 model="WDC WD10EFRX",
-                serial=None,
+                serial="old-disk",
+                total_read_supported=False,
+                total_written_supported=False,
                 size=1000204886016,
                 state="running",
                 smart_status="passed",
@@ -164,9 +167,13 @@ async def test_dynamic_storage_devices(hass: HomeAssistant) -> None:
         },
         unique_id="nas.local:9222",
     )
+    entry.add_to_hass(hass)
     entry.runtime_data = coordinator
     entities = []
     registry = er.async_get(hass)
+    obsolete = registry.async_get_or_create(
+        "sensor", DOMAIN, "nas.local:9222_disk_sdb_total_read", config_entry=entry
+    )
     uptime_registry_entry = registry.async_get_or_create(
         "sensor", DOMAIN, "nas.local:9222_uptime"
     )
@@ -246,6 +253,17 @@ async def test_dynamic_storage_devices(hass: HomeAssistant) -> None:
             "nas.local:9222_disk_sda_size",
             "nas.local:9222_disk_sda_state",
             "nas.local:9222_disk_sda_smart_status",
+        }
+        assert registry.async_get(obsolete.entity_id) is None
+        assert not any("_disk_sdb_total_" in uid for uid in unique_ids)
+        disk_model = next(
+            entity
+            for entity in entities
+            if entity.unique_id == "nas.local:9222_disk_sdb_model"
+        )
+        assert disk_model.extra_state_attributes == {
+            "total_read_support": "not_supported",
+            "total_written_support": "not_supported",
         }
         assert "nas.local:9222_raid_md0_system_type" not in unique_ids
         assert "nas.local:9222_raid_md8_system_type" in unique_ids
@@ -329,5 +347,54 @@ async def test_dynamic_storage_devices(hass: HomeAssistant) -> None:
         assert attributes["raid_level"] == "raid1"
         assert "open" not in attributes
         assert "afp_url" not in attributes
+        # Replacing the disk makes both counters appear on a subsequent update.
+        compatible = replace(
+            data.disks[1],
+            serial="new-disk",
+            total_read=512,
+            total_written=1024,
+            total_read_supported=True,
+            total_written_supported=True,
+        )
+        coordinator.async_set_updated_data(
+            replace(data, disks=(data.disks[0], compatible))
+        )
+        counters = [
+            entity for entity in entities
+            if "_disk_sdb_total_" in (entity.unique_id or "")
+        ]
+        assert len(counters) == 2
+        assert {entity.native_value for entity in counters} == {512, 1024}
+        assert disk_model.extra_state_attributes == {
+            "total_read_support": "supported",
+            "total_written_support": "supported",
+        }
+        missing = replace(
+            compatible, total_read=None, total_written=None,
+            total_read_supported=None, total_written_supported=None,
+        )
+        coordinator.async_set_updated_data(
+            replace(data, disks=(data.disks[0], missing))
+        )
+        assert all(not entity.available for entity in counters)
+        assert len([
+            entity for entity in entities
+            if "_disk_sdb_total_" in (entity.unique_id or "")
+        ]) == 2
+        replacement = replace(compatible, serial="third-disk", total_read=2048)
+        coordinator.async_set_updated_data(
+            replace(data, disks=(data.disks[0], replacement))
+        )
+        new_counters = [
+            entity for entity in entities
+            if "_disk_sdb_total_" in (entity.unique_id or "")
+            and entity not in counters
+        ]
+        assert len(new_counters) == 2
+        assert all(entity.native_value is None for entity in counters)
+        assert {entity.native_value for entity in new_counters} == {1024, 2048}
+        assert set(entity.unique_id for entity in counters).isdisjoint(
+            entity.unique_id for entity in new_counters
+        )
     finally:
         await coordinator.async_shutdown()

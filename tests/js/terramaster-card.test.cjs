@@ -136,3 +136,30 @@ test('formats NAS uptime and localized disk operating days as durations', () => 
   assert.match(instance.shadowRoot.innerHTML,/3976 j 6 h 58 min/);
   assert.doesNotMatch(instance.shadowRoot.innerHTML,/24,58 j/);
 });
+
+
+test('shows explicit unsupported counters without creating numeric entities', () => {
+  const instance=createCard({entry_id:'nas-one'});
+  instance._registryEntries=[
+    {entity_id:'sensor.disk_sdb_modele',unique_id:'nas_disk_sdb_model'},
+    {entity_id:'sensor.disk_sdc_modele',unique_id:'nas_disk_sdc_model'},
+    {entity_id:'sensor.disk_sdc_donnees_lues',unique_id:'nas_disk_sdc_total_read_aabb'}
+  ];
+  instance.hass={language:'fr',states:{
+    'sensor.disk_sdb_modele':{state:'WD Red',attributes:{friendly_name:'DISK sdb',total_read_support:'not_supported',total_written_support:'not_supported'}},
+    'sensor.disk_sdc_modele':{state:'WD Red',attributes:{friendly_name:'DISK sdc',total_read_support:'supported',total_written_support:'unknown'}},
+    'sensor.disk_sdc_donnees_lues':{state:'3263.5',attributes:{friendly_name:'DISK sdc Données lues',unit_of_measurement:'GB'}}
+  }};
+  assert.equal((instance.shadowRoot.innerHTML.match(/Non supporté/g)||[]).length,2);
+  assert.match(instance.shadowRoot.innerHTML,/3,26 To/);
+  assert.match(instance.shadowRoot.innerHTML,/Indéterminé/);
+});
+
+test('unsupported counter label follows Home Assistant language', () => {
+  const instance=createCard({entity_prefix:'sensor.my_nas'});
+  instance.hass={language:'en',states:{
+    'sensor.my_nas_disk_sdb_model':{state:'WD Red',attributes:{total_read_support:'not_supported'}}
+  }};
+  assert.match(instance.shadowRoot.innerHTML,/Not supported/);
+  assert.doesNotMatch(instance.shadowRoot.innerHTML,/Non supporté/);
+});

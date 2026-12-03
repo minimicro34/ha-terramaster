@@ -13,7 +13,7 @@ Local monitoring of TerraMaster NAS devices from Home Assistant over SSH.
 - NAS model, TOS version, Linux distribution and kernel
 - Uptime, last restart, CPU, CPU cores, memory and temperature
 - Physical disks and SMART health information, including system-disk fallback where supported
-- Lifetime read/written totals per disk computed from SMART, with power-on time in days
+- Lifetime read/written totals per compatible disk from SMART or ATA Device Statistics, with power-on time in days
 - RAID arrays, members, degradation, purpose and synchronization status/progress
 - Volumes, capacity and usage
 - Network interfaces, counters and real-time throughput
@@ -110,7 +110,11 @@ Physical disks expose the storage and SMART information supported by the device.
 
 Normal ATA disks use SAT SMART collection first. Devices that do not expose usable SMART health through SAT can fall back to permissive SCSI health collection. This is used, for example, for the TerraMaster USB system disk when supported by `smartctl`.
 
-Lifetime totals of data read and written are computed from SMART counters — SATA attributes 241/242 (Total LBAs Written/Read) and NVMe Data Units Read/Written — and exposed in gigabytes. Power-on time is reported in days.
+Lifetime totals of data read and written are exposed in gigabytes. Existing SATA SMART attributes 241/242 are accepted only when named Total LBAs Written/Read; compatible SATA drives can also provide the corresponding logical sector counters through ATA Device Statistics page 1. ATA Device Statistics values are converted using the reported logical sector size. NVMe Data Units Read/Written remain supported. Power-on time is reported in days.
+
+Lifetime counter support is evaluated independently for reads and writes. Explicitly unsupported legacy counter entities are removed when discovered, and compatible counters can be added automatically as disks are discovered. A missing or failed collection is not treated as an unsupported counter or as zero. Existing counter entities become unavailable on missing readings. The disk model entity carries capability attributes, which the bundled card uses to show unsupported counters without creating text-valued numeric sensors.
+
+Where a disk serial is available, counter identities distinguish detected replacements. Compatible legacy registry entries are migrated to preserve existing entity IDs. Legacy entries do not contain a previous disk serial, so the first migration cannot establish historical disk identity retrospectively. Physical replacement and recorder history behavior remain to be validated on hardware.
 
 System disks intentionally expose only relevant storage information and SMART health; unsupported ATA counters and invalid values such as a reported `0 °C` temperature are not exposed.
 
@@ -141,6 +145,7 @@ Confirmed during development:
 Reported by users:
 
 - TerraMaster F4-425 with TOS 7.0.1536 (direct SMART collection without `sudo`, tested with the 1.2.0 beta development code).
+- TerraMaster F7-424 Pro with TOS 7.0.1536: SSH port 22 fix validated by the reporter of issue #10.
 - TerraMaster F4-425 Plus and Pro: NVMe monitoring support added in 1.2.0-beta1, pending hardware validation.
 
 Other TOS 4, TOS 5, TOS 6 and TOS 7 devices may work, but should be treated as unverified until reported by users.
@@ -161,6 +166,8 @@ Verify that `smartctl` is installed on the NAS and that the configured account c
 
 SMART support depends on the disk and bridge presented by the NAS. The integration prefers SAT for normal ATA disks and only uses the permissive SCSI fallback when SAT does not provide a usable SMART health result. NVMe controllers are queried natively through their first namespace.
 
+For missing SATA lifetime totals, inspect the read-only output of `smartctl -i -H -A -l devstat,1 -d sat /dev/sdX` (using the correct disk name and `sudo` if required). Not all disks expose Device Statistics. Redact serial numbers before sharing command output.
+
 ### Authentication or host-key error
 
 Remove and re-add the integration only after confirming that the NAS address and SSH host key change are expected.
@@ -173,6 +180,7 @@ Remove and re-add the integration only after confirming that the NAS address and
 - Shared-folder HTML views require Home Assistant authentication and use only short-lived signed links returned by an explicit action.
 - Legacy shared-folder tokens are removed from existing configuration entries at startup.
 - Passwords are not exposed in entity attributes or URLs.
+- Disk serial numbers are redacted from integration diagnostics.
 
 ## Development checks
 
@@ -182,16 +190,16 @@ Use a local virtual environment (Python 3.14):
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements_test.txt
-ruff check .
-mypy custom_components/terramaster
-pytest --cov=custom_components.terramaster --cov-report=term-missing --cov-report=xml --cov-fail-under=80
-node --check custom_components/terramaster/www/terramaster-card.js
-node --test tests/js/*.test.cjs
+make check PYTHON=python
 ```
 
-The Python test suite requires at least **80% coverage** in CI. The XML report is generated locally as `coverage.xml`. JavaScript tests require Node.js 22 and are checked separately; the Python coverage percentage does not include JavaScript.
+The Python test suite requires at least **80% coverage** in CI. The XML report is generated locally as `coverage.xml`. JavaScript tests use Node.js 24 LTS in CI and are checked separately; the Python coverage percentage does not include JavaScript.
 
 ## Release history
+
+### 1.2.2
+
+Add ATA Device Statistics fallback and capability-aware lifetime disk counter discovery, translated unsupported-counter indicators in the bundled card, and disk serial redaction in diagnostics. Update CI and signed releases to Node.js 24 LTS.
 
 ### 1.2.1
 

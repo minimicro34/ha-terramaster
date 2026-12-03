@@ -29,6 +29,8 @@ class TerraMasterDisk:
     udma_crc_errors: int | None = None
     total_read: int | None = None
     total_written: int | None = None
+    total_read_supported: bool | None = None
+    total_written_supported: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
