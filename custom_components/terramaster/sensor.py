@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
+from hashlib import sha256
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -275,6 +276,8 @@ async def async_setup_entry(
     )
 
     known: set[tuple[str, str, str]] = set()
+    entity_registry = er.async_get(hass)
+    disk_counters: dict[tuple[str, str], TerraMasterStorageSensor] = {}
     known_cpu_cores: set[str] = set()
     known_shares: set[str] = set()
 
@@ -326,6 +329,92 @@ async def async_setup_entry(
                         if description.key != "system_type"
                     )
                 for description in object_descriptions:
+                    if (
+                        isinstance(storage_object, TerraMasterDisk)
+                        and description.key in {"total_read", "total_written"}
+                    ):
+                        counter_key = (storage_object.name, description.key)
+                        supported = getattr(
+                            storage_object, f"{description.key}_supported"
+                        )
+                        legacy_id = (
+                            f"{nas_id}_disk_{storage_object.name}_{description.key}"
+                        )
+                        serial = storage_object.serial
+                        suffix = (
+                            sha256(serial.encode()).hexdigest()[:16]
+                            if serial
+                            else None
+                        )
+                        unique_id = (
+                            f"{legacy_id}_{suffix}" if suffix else legacy_id
+                        )
+                        previous = disk_counters.get(counter_key)
+                        if previous is not None and (
+                            previous.unique_id != unique_id
+                            and serial
+                            and previous.disk_serial is not None
+                        ):
+                            old_entity_id = entity_registry.async_get_entity_id(
+                                "sensor", DOMAIN, previous.unique_id
+                            )
+                            if old_entity_id is not None:
+                                entity_registry.async_remove(old_entity_id)
+                            disk_counters.pop(counter_key)
+                            previous = None
+                        if previous is not None:
+                            continue
+
+                        # Reconcile only this entry and this particular counter.
+                        # Never remove an existing counter on an incomplete sample.
+                        for registered in er.async_entries_for_config_entry(
+                            entity_registry, entry.entry_id
+                        ):
+                            uid = registered.unique_id
+                            if registered.platform != DOMAIN:
+                                continue
+                            if uid == legacy_id:
+                                if supported is False:
+                                    entity_registry.async_remove(registered.entity_id)
+                                elif suffix and supported is True:
+                                    if entity_registry.async_get_entity_id(
+                                        "sensor", DOMAIN, unique_id
+                                    ) is None:
+                                        entity_registry.async_update_entity(
+                                            registered.entity_id,
+                                            new_unique_id=unique_id,
+                                        )
+                            elif suffix and uid.startswith(f"{legacy_id}_"):
+                                if uid != unique_id and supported is not None:
+                                    entity_registry.async_remove(registered.entity_id)
+                        if supported is False:
+                            continue
+                        if (
+                            supported is None
+                            and description.value_fn(storage_object) is None
+                            and entity_registry.async_get_entity_id(
+                                "sensor", DOMAIN, unique_id
+                            ) is None
+                            and entity_registry.async_get_entity_id(
+                                "sensor", DOMAIN, legacy_id
+                            ) is None
+                        ):
+                            continue
+                        if supported is None and entity_registry.async_get_entity_id(
+                            "sensor", DOMAIN, legacy_id
+                        ) is not None:
+                            unique_id = legacy_id
+                        counter = TerraMasterStorageSensor(
+                            entry.runtime_data,
+                            entry,
+                            kind,
+                            storage_object.name,
+                            description,
+                            counter_unique_id=unique_id,
+                        )
+                        disk_counters[counter_key] = counter
+                        entities.append(counter)
+                        continue
                     key = (
                         kind,
                         storage_object.name,
@@ -958,6 +1047,8 @@ class TerraMasterStorageSensor(
         kind: str,
         object_name: str,
         description: TerraMasterStorageSensorDescription,
+        *,
+        counter_unique_id: str | None = None,
     ) -> None:
         super().__init__(coordinator)
         self.entity_description = description
@@ -979,7 +1070,12 @@ class TerraMasterStorageSensor(
         else:
             device_name = f"{kind.upper()} {object_name}"
             model = kind.upper() if kind == "raid" else kind.capitalize()
-        self._attr_unique_id = f"{object_id}_{description.key}"
+        self.disk_serial = (
+            storage_object.serial if isinstance(storage_object, TerraMasterDisk) else None
+        )
+        self._attr_unique_id = counter_unique_id or f"{object_id}_{description.key}"
+        if counter_unique_id is not None and self.disk_serial:
+            self.entity_id = f"sensor.{kind}_{object_name}_{description.key}_{sha256(self.disk_serial.encode()).hexdigest()[:16]}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, object_id)},
             name=device_name,
@@ -1011,4 +1107,22 @@ class TerraMasterStorageSensor(
         storage_object = self._object()
         if storage_object is None:
             return None
+        if (
+            self.entity_description.key in {"total_read", "total_written"}
+            and isinstance(storage_object, TerraMasterDisk)
+            and self.disk_serial
+            and storage_object.serial != self.disk_serial
+        ):
+            return None
         return self.entity_description.value_fn(storage_object)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Expose counter support on the existing disk model entity."""
+        disk = self._object()
+        if self.entity_description.key != "model" or not isinstance(disk, TerraMasterDisk):
+            return None
+        return {
+            "total_read_supported": disk.total_read_supported,
+            "total_written_supported": disk.total_written_supported,
+        }
