@@ -6,6 +6,17 @@ The format is based on Keep a Changelog.
 
 ---
 
+## [1.2.3] - 2026-12-03
+
+### Fixed
+- Hide lifetime counter placeholders for system disks in the bundled Lovelace card.
+- Use the disk name and localized counter label for unsupported or indeterminate lifetime counters instead of the model entity label.
+- Group SMART rows and counter placeholders by physical disk, preserving numeric counter readings and entity IDs.
+
+### Validation
+- Regression coverage reproduces the system disk and mixed SATA counter capabilities observed on F2-210 with TOS 4.2.41.
+- Version 1.2.2 hardware validation confirmed all 103 integration sensors available, all 22 detailed SMART sensors operational, and correct read/write counters on the supported WD Red drive. The card presentation fix requires installed-version visual validation.
+
 ## [1.2.2] - 2026-12-03
 
 ### Added
@@ -383,6 +394,7 @@ First stable release of TerraMaster TOS for Home Assistant, providing comprehens
 - Include the NAS username in supported connection URLs.
 - Improve entity organization and diagnostic information.
 
+[1.2.3]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/minimicro34/ha-terramaster/compare/v1.1.6...v1.2.0
