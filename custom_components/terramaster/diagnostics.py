@@ -19,6 +19,8 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
     coordinator_data = asdict(entry.runtime_data.data)
+    for disk in coordinator_data["disks"]:
+        disk["serial"] = REDACTED
     for share in coordinator_data["shares"]:
         share["name"] = REDACTED
         share["path"] = REDACTED

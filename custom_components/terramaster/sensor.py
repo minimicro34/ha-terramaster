@@ -376,17 +376,24 @@ async def async_setup_entry(
                             if uid == legacy_id:
                                 if supported is False:
                                     entity_registry.async_remove(registered.entity_id)
-                                elif suffix and supported is True:
-                                    if entity_registry.async_get_entity_id(
+                                elif (
+                                    suffix
+                                    and supported is True
+                                    and entity_registry.async_get_entity_id(
                                         "sensor", DOMAIN, unique_id
-                                    ) is None:
-                                        entity_registry.async_update_entity(
-                                            registered.entity_id,
-                                            new_unique_id=unique_id,
-                                        )
-                            elif suffix and uid.startswith(f"{legacy_id}_"):
-                                if uid != unique_id and supported is not None:
-                                    entity_registry.async_remove(registered.entity_id)
+                                    ) is None
+                                ):
+                                    entity_registry.async_update_entity(
+                                        registered.entity_id,
+                                        new_unique_id=unique_id,
+                                    )
+                            elif (
+                                suffix
+                                and uid.startswith(f"{legacy_id}_")
+                                and uid != unique_id
+                                and supported is not None
+                            ):
+                                entity_registry.async_remove(registered.entity_id)
                         if supported is False:
                             continue
                         if (
