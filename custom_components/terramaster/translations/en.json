@@ -49,7 +49,19 @@
       "memory_usage": {"name": "Memory usage"},
       "temperature": {"name": "Temperature"},
       "disk_usage": {"name": "Disk usage"},
-      "disk_model": {"name": "Model"},
+      "disk_model": {
+        "name": "Model",
+        "state_attributes": {
+          "total_read_support": {
+            "name": "Read counter support",
+            "state": {"supported": "Supported", "not_supported": "Not supported", "unknown": "Unknown"}
+          },
+          "total_written_support": {
+            "name": "Write counter support",
+            "state": {"supported": "Supported", "not_supported": "Not supported", "unknown": "Unknown"}
+          }
+        }
+      },
       "capacity": {"name": "Capacity"},
       "state": {"name": "State"},
       "smart_status": {"name": "SMART status"},
