@@ -559,3 +559,55 @@ async def test_untrusted_host_key(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     with pytest.raises(TerraMasterHostKeyError):
         await client._async_connect()  # noqa: SLF001
+
+
+@pytest.mark.parametrize("sector_size", [512, 4096])
+def test_ata_device_statistics_fallback(sector_size: int) -> None:
+    """Parse real smartctl 6.6 page-one layout, independently per counter."""
+    data = _client()._parse_output(  # noqa: SLF001
+        "physical_disk=sdb|WD Red||running|1953525168\n"
+        "smart=sdb|SMART overall-health self-assessment test result: PASSED\n"
+        "smart=sdb|Serial Number: TEST-SERIAL\n"
+        f"smart=sdb|Sector Sizes: {sector_size} bytes logical, 4096 bytes physical\n"
+        "smart=sdb|0x01 0x018 6 35404614051 --- Logical Sectors Written\n"
+        "smart=sdb|0x01 0x028 6 6374042207 --- Logical Sectors Read\n"
+    )
+    disk = data.disks[0]
+    assert disk.serial == "TEST-SERIAL"
+    assert disk.total_read == 6374042207 * sector_size
+    assert disk.total_written == 35404614051 * sector_size
+    assert disk.total_read_supported is True
+    assert disk.total_written_supported is True
+
+
+def test_ata_statistics_explicit_non_support() -> None:
+    """An unsupported page is different from a failed collection."""
+    data = _client()._parse_output(  # noqa: SLF001
+        "physical_disk=sdb|WD Red||running|1953525168\n"
+        "physical_disk=sdc|WD Red||running|1953525168\n"
+        "smart=sdb|SMART overall-health self-assessment test result: PASSED\n"
+        "smart=sdb|194 Temperature_Celsius 0x0022 120 096 000 Old_age Always - 23\n"
+        "smart=sdb|Device Statistics (GP/SMART Log 0x04) not supported\n"
+    )
+    unsupported, missing = data.disks
+    assert unsupported.temperature == 23
+    assert unsupported.total_read is None
+    assert unsupported.total_read_supported is False
+    assert unsupported.total_written_supported is False
+    assert missing.total_read_supported is None
+    assert missing.total_written_supported is None
+
+
+def test_ata_statistics_reject_invalid_and_prefer_smart() -> None:
+    """Reject normalized or invalid page values and preserve existing counters."""
+    data = _client()._parse_output(  # noqa: SLF001
+        "physical_disk=sdb|WD Red||running|1953525168\n"
+        "smart=sdb|Sector Size: 512 bytes logical/physical\n"
+        "smart=sdb|241 Total_LBAs_Written 0x0032 100 100 000 Old_age Always - 12\n"
+        "smart=sdb|0x01 0x018 6 30 --- Logical Sectors Written\n"
+        "smart=sdb|0x01 0x028 6 40 N-- Logical Sectors Read\n"
+    )
+    disk = data.disks[0]
+    assert disk.total_written == 12 * 512
+    assert disk.total_read is None
+    assert disk.total_read_supported is None
