@@ -49,7 +49,19 @@
       "memory_usage": {"name": "Utilisation de la mémoire"},
       "temperature": {"name": "Température"},
       "disk_usage": {"name": "Utilisation des disques"},
-      "disk_model": {"name": "Modèle"},
+      "disk_model": {
+        "name": "Modèle",
+        "state_attributes": {
+          "total_read_support": {
+            "name": "Support des données lues",
+            "state": {"supported": "Supporté", "not_supported": "Non supporté", "unknown": "Indéterminé"}
+          },
+          "total_written_support": {
+            "name": "Support des données écrites",
+            "state": {"supported": "Supporté", "not_supported": "Non supporté", "unknown": "Indéterminé"}
+          }
+        }
+      },
       "capacity": {"name": "Capacité"},
       "state": {"name": "État"},
       "smart_status": {"name": "État SMART"},
