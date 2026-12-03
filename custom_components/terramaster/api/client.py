@@ -858,6 +858,8 @@ class TerraMasterApiClient:
             ata_sectors: dict[str, int] = {}
             devstat_unsupported = False
             for line in smart.get(name, []):
+                if line.strip().startswith("Serial Number:"):
+                    serial = line.split(":", 1)[1].strip() or serial
                 if "Device Statistics (GP/SMART Log 0x04) not supported" in line:
                     devstat_unsupported = True
                 sector_match = re.search(
@@ -873,7 +875,8 @@ class TerraMasterApiClient:
                 if stat_match:
                     offset, count, direction = stat_match.groups()
                     if (offset, direction) in {
-                        ("0x018", "Written"), ("0x028", "Read")
+                        ("0x018", "Written"),
+                        ("0x028", "Read"),
                     }:
                         ata_sectors[direction] = int(count)
                 lower = line.lower()
