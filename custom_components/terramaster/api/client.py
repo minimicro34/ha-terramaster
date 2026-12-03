@@ -279,7 +279,11 @@ if command -v smartctl >/dev/null 2>&1; then
     for disk_path in /sys/block/sd*; do
         [ -d "$disk_path" ] || continue
         disk_name=${disk_path##*/}
-        smart_output=$(smartctl -H -A -d sat "/dev/$disk_name" 2>&1)
+        smart_output=$(smartctl -i -H -A -l devstat,1 -d sat "/dev/$disk_name" 2>&1)
+        if ! printf '%s\n' "$smart_output" | grep -q \
+            -e 'SMART overall-health' -e 'SMART Health Status:'; then
+            smart_output=$(smartctl -H -A -d sat "/dev/$disk_name" 2>&1)
+        fi
         if printf '%s\n' "$smart_output" | grep -qi \
             -e "Operation not permitted" -e "Permission denied"; then
             printf 'smart_permission_denied=%s\n' "$disk_name"
@@ -850,7 +854,18 @@ class TerraMasterApiClient:
             nvme_power_cycles: int | None = None
             nvme_data_units_read: int | None = None
             nvme_data_units_written: int | None = None
+            logical_sector_size: int | None = None
+            ata_sectors: dict[str, int] = {}
             for line in smart.get(name, []):
+                sector_match = re.search(r"Sector Sizes?:\s*([0-9]+) bytes(?: logical|\s*$)", line)
+                if sector_match:
+                    logical_sector_size = int(sector_match.group(1))
+                stat_match = re.match(
+                    r"\s*0x01\s+0x0(?:18|28)\s+6\s+([0-9]+)\s+[-DC]+\s+Logical Sectors (Written|Read)\s*$",
+                    line,
+                )
+                if stat_match:
+                    ata_sectors[stat_match.group(2)] = int(stat_match.group(1))
                 lower = line.lower()
                 if "test result:" in lower or "smart health status:" in lower:
                     health = line.rsplit(":", 1)[-1].strip().lower()
@@ -874,6 +889,17 @@ class TerraMasterApiClient:
                     nvme_data_units_read = int(float(number))
                 elif lower.startswith("data units written:"):
                     nvme_data_units_written = int(float(number))
+            def total(attribute_id: int, nvme_units: int | None, direction: str) -> int | None:
+                value = _smart_total_bytes(
+                    _sata_lba_count(attributes, attribute_names, attribute_id),
+                    nvme_units,
+                )
+                if value is not None:
+                    return value
+                if logical_sector_size and direction in ata_sectors:
+                    return ata_sectors[direction] * logical_sector_size
+                return None
+
             result.append(
                 TerraMasterDisk(
                     name=name,
@@ -898,14 +924,8 @@ class TerraMasterApiClient:
                     pending_sectors=attributes.get(197),
                     offline_uncorrectable=attributes.get(198),
                     udma_crc_errors=attributes.get(199),
-                    total_read=_smart_total_bytes(
-                        _sata_lba_count(attributes, attribute_names, 242),
-                        nvme_data_units_read,
-                    ),
-                    total_written=_smart_total_bytes(
-                        _sata_lba_count(attributes, attribute_names, 241),
-                        nvme_data_units_written,
-                    ),
+                    total_read=total(242, nvme_data_units_read, "Read"),
+                    total_written=total(241, nvme_data_units_written, "Written"),
                 )
             )
         return tuple(result)
