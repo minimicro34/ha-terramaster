@@ -6,6 +6,34 @@ The format is based on Keep a Changelog.
 
 ---
 
+## [1.2.2] - 2026-12-03
+
+### Added
+- ATA Device Statistics page 1 fallback for lifetime data read and written on compatible SATA drives without the corresponding SMART attributes.
+- Convert ATA logical sector counts using the reported logical sector size, including 512-byte and 4 KiB sectors.
+- Expose per-direction counter capabilities on disk model entities and display explicitly unsupported counters in the bundled Lovelace card, with English and French labels.
+
+### Changed
+- Discover lifetime counter entities according to disk capabilities, remove obsolete explicitly unsupported legacy entries and retain existing entities on incomplete collection.
+- Use disk serial-derived counter identities where a serial is available, migrating compatible legacy registry entries and separating detected replacement disks.
+- Upgrade validation and signed release workflows to `actions/setup-node@v7` and Node.js 24 LTS.
+- Align development documentation with the current quality and signed release workflows.
+
+### Fixed
+- Avoid treating missing counter values as zero or explicitly unsupported metrics.
+- Refresh card entity discovery when the available sensor IDs change.
+- Redact disk serial numbers from Home Assistant diagnostics.
+
+### Validation
+- **Automated tests:** 32 Python tests passed with 83.45% coverage.
+- **Frontend tests:** 10 JavaScript tests passed for the TerraMaster card.
+- **Quality checks:** `make check` passed.
+- **Integration validation:** HACS and Hassfest passed.
+- CI validated on Ubuntu 26.04.1 LTS with Python 3.14 and Node.js 24.
+- Read-only smartctl 6.6 command validation on F2-210 running TOS 4.2.41 confirmed ATA Device Statistics support on one WD Red disk and explicit non-support on another.
+- Regression tests cover 512-byte and 4 KiB logical sectors, existing SMART counter precedence, explicit non-support, incomplete samples, dynamic counter discovery and simulated disk replacement.
+- Installed integration retesting and physical replacement validation remain pending.
+
 ## [1.2.1] - 2026-11-28
 
 ### Fixed
@@ -355,6 +383,7 @@ First stable release of TerraMaster TOS for Home Assistant, providing comprehens
 - Include the NAS username in supported connection URLs.
 - Improve entity organization and diagnostic information.
 
+[1.2.2]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/minimicro34/ha-terramaster/compare/v1.1.6...v1.2.0
 [1.2.0-beta2]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.0-beta1...v1.2.0-beta2
