@@ -1,0 +1,117 @@
+name: "Bug report"
+description: "Report a bug, regression or unexpected behavior."
+title: "[Bug]: "
+labels:
+  - "bug"
+body:
+  - type: "markdown"
+    attributes:
+      value: "Please check existing issues before submitting. Review all diagnostics, logs and screenshots before uploading. Remove passwords, SSH keys, tokens, signed URLs, IP addresses, hostnames, serial numbers, usernames and private share details. Report security vulnerabilities privately according to [SECURITY.md](https://github.com/minimicro34/ha-terramaster/blob/main/SECURITY.md)."
+  - type: "input"
+    id: "ha_version"
+    attributes:
+      label: "Home Assistant version"
+      placeholder: "e.g. 2026.11.3"
+    validations:
+      required: true
+  - type: "input"
+    id: "integration_version"
+    attributes:
+      label: "Integration version"
+      placeholder: "e.g. 1.2.3"
+    validations:
+      required: true
+  - type: "input"
+    id: "nas_model"
+    attributes:
+      label: "TerraMaster NAS model"
+      placeholder: "e.g. F2-210"
+    validations:
+      required: true
+  - type: "input"
+    id: "tos_version"
+    attributes:
+      label: "TOS version"
+      placeholder: "e.g. 4.2.41"
+    validations:
+      required: true
+  - type: "dropdown"
+    id: "area"
+    attributes:
+      label: "Affected area"
+      options:
+        - "Installation / configuration"
+        - "SSH connection / authentication"
+        - "System monitoring"
+        - "Disks / SMART / lifetime counters"
+        - "RAID arrays"
+        - "Volumes"
+        - "Network interfaces"
+        - "Service detection"
+        - "Shared folders / signed links"
+        - "Lovelace dashboard"
+        - "Other"
+        - "Not sure"
+    validations:
+      required: true
+  - type: "input"
+    id: "last_working"
+    attributes:
+      label: "Last working integration version"
+      description: "If this is a regression."
+    validations:
+      required: false
+  - type: "textarea"
+    id: "problem"
+    attributes:
+      label: "Describe the bug"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "steps"
+    attributes:
+      label: "Steps to reproduce"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "expected"
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "ssh"
+    attributes:
+      label: "SSH and permissions"
+      description: "Does SSH work outside Home Assistant? Is sudo available? Do not share credentials."
+    validations:
+      required: false
+  - type: "textarea"
+    id: "diagnostics"
+    attributes:
+      label: "Diagnostics"
+      description: "Settings → Devices & services → TerraMaster TOS → ⋮ → Download diagnostics. Review and redact the file before attaching it. If unavailable, explain why."
+    validations:
+      required: false
+  - type: "textarea"
+    id: "logs"
+    attributes:
+      label: "Relevant logs"
+      description: "Paste relevant redacted Home Assistant logs."
+    validations:
+      required: false
+  - type: "textarea"
+    id: "additional"
+    attributes:
+      label: "Additional information / screenshots"
+    validations:
+      required: false
+  - type: "checkboxes"
+    id: "confirmation"
+    attributes:
+      label: "Before submitting"
+      options:
+        - label: "I have checked existing issues."
+          required: true
+        - label: "I have removed sensitive information from everything I am sharing."
+          required: true
