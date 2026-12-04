@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Documentation and troubleshooting"
+    url: "https://github.com/minimicro34/ha-terramaster#troubleshooting"
+    about: "Read the documentation before opening an issue."
+  - name: "Report a security vulnerability"
+    url: "https://github.com/minimicro34/ha-terramaster/blob/main/SECURITY.md"
+    about: "Please report security vulnerabilities privately."
