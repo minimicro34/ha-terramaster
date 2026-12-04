@@ -6,3 +6,6 @@ contact_links:
   - name: "Report a security vulnerability"
     url: "https://github.com/minimicro34/ha-terramaster/blob/main/SECURITY.md"
     about: "Please report security vulnerabilities privately."
+  - name: "Questions and community support"
+    url: "https://github.com/minimicro34/ha-terramaster/discussions"
+    about: "Ask questions, get configuration help and share your experience."
