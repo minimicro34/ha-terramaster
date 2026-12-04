@@ -1,6 +1,8 @@
 name: "Device / compatibility report"
 description: "Report a new NAS model, TOS version or hardware compatibility result."
 title: "[Device]: "
+labels:
+  - "compatibility"
 body:
   - type: "markdown"
     attributes:
