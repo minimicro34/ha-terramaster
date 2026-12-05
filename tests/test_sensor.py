@@ -4,6 +4,7 @@ from dataclasses import replace
 from unittest.mock import Mock, patch
 
 from homeassistant.const import (
+from homeassistant.helpers.device_registry import DeviceInfo
     CONF_HOST,
     CONF_PASSWORD,
     CONF_PORT,
@@ -322,7 +323,7 @@ async def test_dynamic_storage_devices(hass: HomeAssistant) -> None:
             and entity.unique_id.endswith("share_public")
         )
         assert share_entity.device_info.name == "NAS-NICO"
-        assert share_entity.device_info.configuration_url is None
+        assert share_entity.device_info.configuration_url is DeviceInfo().configuration_url
         assert share_entity.native_value == "/mnt/md0/public"
 
         with patch(
