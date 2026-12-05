@@ -39,7 +39,7 @@ jobs:
           from packaging.version import Version
           from packaging.specifiers import SpecifierSet
 
-          plugin = "pytest-homeassistant-custom-component"
+          plugin = "pytest-homeassistant"
           def metadata(project, version=None):
               suffix = f"/{version}" if version else ""
               with urllib.request.urlopen(
@@ -62,7 +62,7 @@ jobs:
                        and not v.is_devrelease and v.release[:2] > latest.release[:2]), None)
           targets = [("stable", latest), ("previous", previous), ("beta", beta)]
           wanted = {v for _, v in targets if v is not None}
-          candidates = [v for v in versions(plugin) if v >= Version("0.13.338")]
+          candidates = [v for v in versions(plugin) if v >= Version("2026.11.0")]
 
           def inspect(v):
               info = metadata(plugin, v)["info"]
@@ -72,9 +72,8 @@ jobs:
                   req = Requirement(raw)
                   if req.name.lower().replace("_", "-") != "homeassistant":
                       continue
-                  for spec in req.specifier:
-                      if spec.operator == "==" and "*" not in spec.version:
-                          return Version(spec.version), v
+                  if req.specifier.contains(v, prereleases=True):
+                      return v, v
               return None
 
           matches = {}
@@ -139,7 +138,7 @@ jobs:
           HA_VERSION: ${{ matrix.ha }}
           PLUGIN_VERSION: ${{ matrix.plugin }}
         run: |
-          python -m pip install -r requirements_test.txt "homeassistant==$HA_VERSION" "pytest-homeassistant-custom-component==$PLUGIN_VERSION"
+          python -m pip install -r requirements_test.txt "homeassistant==$HA_VERSION" "pytest-homeassistant==$PLUGIN_VERSION"
           python -m pip check
           python - <<'PY'
           import os
