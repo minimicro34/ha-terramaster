@@ -146,7 +146,7 @@ jobs:
           from importlib.metadata import version
           from packaging.version import Version
           ha = version("homeassistant")
-          plugin = version("pytest-homeassistant-custom-component")
+          plugin = version("pytest-homeassistant")
           assert Version(ha) == Version(os.environ["HA_VERSION"])
           assert Version(plugin) == Version(os.environ["PLUGIN_VERSION"])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
