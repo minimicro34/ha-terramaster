@@ -79,7 +79,7 @@ In Home Assistant:
 3. Search for **TerraMaster TOS**.
 4. Enter the NAS address, SSH port, username and password.
 
-The default SSH port is `9222`, but the configured TOS port can be used.
+The default SSH port is `22`, but any configured TOS SSH port can be used. Existing configurations retain their saved port.
 
 The SSH host key is recorded during the first connection and checked on later connections.
 
