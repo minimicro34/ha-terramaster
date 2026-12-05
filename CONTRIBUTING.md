@@ -40,6 +40,26 @@ GitHub Actions also runs:
 - Home Assistant Hassfest
 - HACS validation
 
+## Home Assistant compatibility
+
+The development environment uses the official `pytest-homeassistant` plugin.
+Install dependencies with Python 3.14 in an isolated virtual environment:
+
+```bash
+python -m pip install -r requirements_test.txt
+```
+
+For a specific Home Assistant version, install matching versions of both
+`homeassistant` and `pytest-homeassistant` alongside the development requirements.
+
+The independent **Home Assistant compatibility** workflow runs Python tests
+against the previous monthly stable release, current stable release and next
+beta when a matching test plugin is available. It runs on Thursdays at 06:30 UTC,
+can be started manually, and runs on applicable pull requests. It reports exact
+versions and warnings. **NOT TESTED** means no matching environment was available,
+not a successful compatibility test. This workflow does not replace normal CI,
+coverage checks (minimum 80%), HACS or Hassfest, and does not publish releases.
+
 ## Releases
 
 Maintainers prepare the release version in `custom_components/terramaster/manifest.json`, add the corresponding version and comparison reference to `CHANGELOG.md`, and update the README where applicable.
