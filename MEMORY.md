@@ -136,3 +136,13 @@ Early branch deletion was suspected but not conclusively established as the caus
 Wait for all checks before merging, even for documentation-only changes.
 
 The existing Signed release workflow remains authoritative for GPG signing and generated release notes.
+
+## Home Assistant compatibility baseline (2026-12-05)
+
+Official `pytest-homeassistant` replaces the former community test plugin.
+Python 3.14; HA 2026.11.3 and 2026.12.0: 33 tests passed on each.
+Normal CI coverage: 83.45%; minimum remains 80%.
+Next beta: NOT TESTED (no matching prerelease environment).
+Weekly matrix: Thursday 06:30 UTC, plus manual and applicable PR runs.
+External deprecation warnings from HA HTTP server and backoff remain visible.
+Automated compatibility does not replace hardware validation or establish a minimum supported HA version.
