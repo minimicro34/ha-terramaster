@@ -36,6 +36,10 @@ The integration polls locally and does not require a cloud account.
 
 The integration uses read-only commands. The configured password is used for SSH and, when available, read-only `sudo` collection.
 
+## Home Assistant compatibility testing
+
+Automated compatibility checks run daily against available Home Assistant environments. See the [Home Assistant compatibility report](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) for tested commits, versions, results, test counts and coverage. Automated results do not replace real-hardware validation.
+
 ## Installation
 
 ### HACS (recommended)
