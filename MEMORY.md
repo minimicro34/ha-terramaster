@@ -131,21 +131,9 @@ During the issue-form rollout, several HACS checks failed on pull requests with 
 
 Early branch deletion was suspected but not conclusively established as the cause.
 
-Wait for all checks before merging, even for documentation-only changes.
-
-The existing Signed release workflow remains authoritative for GPG signing and generated release notes.
-
 ## Home Assistant compatibility
 
-Use the official `pytest-homeassistant` plugin with Python 3.14.
-Normal CI minimum coverage: 80%.
-External deprecation warnings from HA HTTP server and backoff remain visible.
-Automated compatibility does not replace hardware validation or establish a minimum supported HA version.
+External deprecation warnings from the HA HTTP server and backoff have been observed; consult current logs rather than assuming they persist.
+Automated compatibility validates selected environments; the supported minimum is an explicit maintainer policy, not proof that older versions are incompatible. Hardware validation remains separate.
 
-## Automated compatibility reporting
-
-Daily compatibility discovery runs at 06:30 UTC for Stable, Previous, Beta, a fixed Minimum and conditional Baseline. The supported minimum is Home Assistant 2026.11.0, validated by the Minimum channel; this is a support policy, not proof that earlier versions are incompatible. Scheduled tests are conditional on available matching environments and previous successful tests for the current commit. Manual and applicable PR runs remain supported.
-
-The automated [COMPATIBILITY.md](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) history on the dedicated branch records tested commits, HA/plugin versions, statuses and available JUnit counts. Distinguish PASSED, FAILED, NOT TESTED and SKIPPED. Compatibility reports include non-blocking Python line coverage of the integration. Compare equivalent test suites on the same commit across HA versions. Normal CI coverage thresholds remain authoritative. Consult the corresponding CI runs for current results and coverage; do not duplicate changing figures here.
-
-Maintain this file manually for technical decisions, implementation constraints and hardware validation. Monitoring remains read-only.
+For permanent validation, support and release rules, see AGENTS.md and CONTRIBUTING.md. Consult the generated [COMPATIBILITY.md](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) for automated results rather than recording changing CI metrics here.
