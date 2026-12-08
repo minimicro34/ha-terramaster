@@ -4,6 +4,8 @@ Local monitoring of TerraMaster NAS devices from Home Assistant over SSH.
 
 [![Release](https://img.shields.io/github/v/release/minimicro34/ha-terramaster)](https://github.com/minimicro34/ha-terramaster/releases)
 [![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://www.hacs.xyz/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5.svg)](https://www.home-assistant.io/)
+[![Compatibility report](https://img.shields.io/badge/Compatibility-Report-41BDF5.svg)](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md)
 [![Validate](https://github.com/minimicro34/ha-terramaster/actions/workflows/validate.yml/badge.svg)](https://github.com/minimicro34/ha-terramaster/actions/workflows/validate.yml)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/minimicro34)
 [![License](https://img.shields.io/github/license/minimicro34/ha-terramaster)](LICENSE)
@@ -29,7 +31,7 @@ The integration polls locally and does not require a cloud account.
 
 ## Requirements
 
-- Home Assistant with HACS
+- Home Assistant 2026.11.0 or newer (supported minimum), with HACS
 - SSH enabled on the TerraMaster NAS
 - A TOS account allowed to connect through SSH
 - Administrator access through `sudo` for optional SMART, service and shared-folder details
@@ -38,7 +40,7 @@ The integration uses read-only commands. The configured password is used for SSH
 
 ## Home Assistant compatibility testing
 
-Automated compatibility checks run daily against available Home Assistant environments. See the [Home Assistant compatibility report](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) for tested commits, versions, results, test counts and coverage. Automated results do not replace real-hardware validation.
+The supported Home Assistant minimum is **2026.11.0**, validated by the fixed Minimum channel. Older versions may still work but are outside the current tested support policy. Automated compatibility checks run daily against available Home Assistant environments. See the [Home Assistant compatibility report](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) for tested commits, versions, results, test counts and coverage. Automated results do not replace real-hardware validation.
 
 ## Installation
 
