@@ -2,8 +2,6 @@
 
 This document records implementation constraints, technical discoveries and unresolved questions that should survive individual development sessions.
 
-Baseline: integration version 1.2.3, reviewed on 2026-12-05.
-
 ## Architecture reference
 
 The integration uses local SSH polling through AsyncSSH.
