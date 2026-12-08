@@ -61,3 +61,13 @@ Update `MEMORY.md` when significant technical discoveries, compatibility finding
 Record evidence and uncertainty explicitly. Do not duplicate the README, changelog or source code.
 
 Create additional documentation only when it provides lasting technical value.
+
+Keep the documentation roles distinct:
+
+- `AGENTS.md`: persistent instructions for agents.
+- `MEMORY.md`: manually maintained technical decisions, verified observations, constraints and open investigations.
+- [`COMPATIBILITY.md`](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md): automatically generated compatibility history on the dedicated `compatibility-report` branch.
+
+Before claiming automated compatibility with a Home Assistant version, consult the report and corresponding GitHub Actions results, including the tested commit and actual test execution. Distinguish PASSED, FAILED, NOT TESTED and SKIPPED. A skipped run is not a new validation; automated tests do not establish hardware validation. Consult normal CI for coverage results.
+
+Do not duplicate changing compatibility results, test counts or measured coverage in `MEMORY.md` or `AGENTS.md`. Preserve lasting technical findings and required coverage thresholds. Do not manually edit the generated compatibility report. Monitoring remains read-only.
