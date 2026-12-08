@@ -137,16 +137,17 @@ Wait for all checks before merging, even for documentation-only changes.
 
 The existing Signed release workflow remains authoritative for GPG signing and generated release notes.
 
-## Home Assistant compatibility baseline (2026-12-05)
+## Home Assistant compatibility
 
-Official `pytest-homeassistant` replaces the former community test plugin.
-Python 3.14; HA 2026.11.3 and 2026.12.0: 33 tests passed on each.
-Normal CI coverage: 83.45%; minimum remains 80%.
-Next beta: NOT TESTED (no matching prerelease environment).
-Weekly matrix: Thursday 06:30 UTC, plus manual and applicable PR runs.
+Use the official `pytest-homeassistant` plugin with Python 3.14.
+Normal CI minimum coverage: 80%.
 External deprecation warnings from HA HTTP server and backoff remain visible.
 Automated compatibility does not replace hardware validation or establish a minimum supported HA version.
 
 ## Automated compatibility reporting
 
-Daily compatibility discovery runs at 06:30 UTC, with a full matrix every Thursday and conditional testing on other days. The automated [COMPATIBILITY.md](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) history is published on a dedicated branch after scheduled or manual default-branch runs. It records tested commit, HA/plugin versions, status and available JUnit counts; previous results are retained. Coverage remains in normal CI, not the compatibility matrix. Historical compatibility figures in this memory are snapshots, not live results. Keep this file for technical decisions and hardware validation. Monitoring remains read-only.
+Daily compatibility discovery runs at 06:30 UTC for Stable, Previous, Beta and Baseline, without special treatment on Thursdays. Scheduled tests are conditional on available matching environments and previous successful tests for the current commit. Manual and applicable PR runs remain supported.
+
+The automated [COMPATIBILITY.md](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) history on the dedicated branch records tested commits, HA/plugin versions, statuses and available JUnit counts. Distinguish PASSED, FAILED, NOT TESTED and SKIPPED. Coverage remains in normal CI, not the compatibility matrix. Consult the corresponding CI runs for current results and coverage; do not duplicate changing figures here.
+
+Maintain this file manually for technical decisions, implementation constraints and hardware validation. Monitoring remains read-only.
