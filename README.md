@@ -199,7 +199,7 @@ python -m pip install -r requirements_test.txt
 make check PYTHON=python
 ```
 
-The Python test suite requires at least **80% coverage** in CI. The XML report is generated locally as `coverage.xml`. JavaScript tests use Node.js 24 LTS in CI and are checked separately; the Python coverage percentage does not include JavaScript.
+The Python test suite requires at least **90% coverage** in CI. The XML report is generated locally as `coverage.xml`. JavaScript tests use Node.js 24 LTS in CI and are checked separately; the Python coverage percentage does not include JavaScript.
 
 ## Release history
 
