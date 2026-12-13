@@ -29,13 +29,13 @@ Before submitting a change, run:
 make check PYTHON=python
 ```
 
-All checks must pass before submitting a pull request. Python coverage must remain at or above **80%**. The generated `coverage.xml` report is local and is not committed.
+All checks must pass before submitting a pull request. Python coverage must remain at or above **90%**. The generated `coverage.xml` report is local and is not committed.
 
 GitHub Actions also runs:
 
 - Ruff
 - mypy
-- pytest with a minimum 80% Python coverage threshold
+- pytest with a minimum 90% Python coverage threshold
 - JavaScript syntax and Node.js card tests
 - Home Assistant Hassfest
 - HACS validation
@@ -52,7 +52,7 @@ python -m pip install -r requirements_test.txt
 For a specific Home Assistant version, install matching versions of both
 `homeassistant` and `pytest-homeassistant` alongside the development requirements.
 
-The independent **Home Assistant compatibility** workflow runs daily according to the schedule defined in `.github/workflows/compatibility.yml`, manually and on applicable pull requests, testing Stable, Previous, Beta, fixed Minimum (Home Assistant 2026.11.0) and conditional Baseline when matching environments are available. Scheduled tests may be skipped if the same environment and commit have already passed. See the [generated compatibility report](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) for tested commits, exact versions, statuses, test counts and informative coverage. NOT TESTED and SKIPPED are not new successful validations. Normal CI, its 80% coverage gate, HACS and Hassfest remain authoritative. The compatibility workflow does not publish releases.
+The independent **Home Assistant compatibility** workflow runs daily according to the schedule defined in `.github/workflows/compatibility.yml`, manually and on applicable pull requests, testing Stable, Previous, Beta, fixed Minimum (Home Assistant 2026.11.0) and conditional Baseline when matching environments are available. Scheduled tests may be skipped if the same environment and commit have already passed. See the [generated compatibility report](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) for tested commits, exact versions, statuses, test counts and informative coverage. NOT TESTED and SKIPPED are not new successful validations. Normal CI, its 90% coverage gate, HACS and Hassfest remain authoritative. The compatibility workflow does not publish releases.
 
 ## Releases
 

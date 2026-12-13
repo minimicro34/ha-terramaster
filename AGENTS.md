@@ -34,7 +34,7 @@ Follow `CONTRIBUTING.md` and use the existing Makefile.
 make check PYTHON=python
 ```
 
-Maintain at least 80% Python test coverage and run the JavaScript card tests.
+Maintain at least 90% Python test coverage and run the JavaScript card tests.
 
 Distinguish automated tests, maintainer hardware tests and community hardware reports. Never claim hardware validation that has not actually occurred.
 

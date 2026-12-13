@@ -25,7 +25,7 @@ test:
 	$(PYTHON) -m pytest
 
 coverage:
-	$(PYTHON) -m pytest --cov=custom_components.terramaster --cov-report=term-missing --cov-report=xml --cov-fail-under=80
+	$(PYTHON) -m pytest --cov=custom_components.terramaster --cov-report=term-missing --cov-report=xml --cov-fail-under=90
 
 card-test:
 	$(NODE) --check custom_components/terramaster/www/terramaster-card.js
