@@ -106,7 +106,7 @@ async def test_legacy_counter_reconciliation(
             assert counter.native_value is None
             assert not counter.available
     finally:
-        await entry.async_unload(hass)
+        await coordinator.async_shutdown()
 
 
 async def test_sensor_availability(hass: HomeAssistant) -> None:
@@ -141,4 +141,4 @@ async def test_sensor_availability(hass: HomeAssistant) -> None:
         assert ssh.extra_state_attributes is None
         assert disk.extra_state_attributes is None
     finally:
-        await entry.async_unload(hass)
+        await coordinator.async_shutdown()

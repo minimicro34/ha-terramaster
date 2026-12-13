@@ -116,3 +116,47 @@ async def test_collection_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
         await client.async_get_data()
     connection.close.assert_called_once()
     connection.wait_closed.assert_awaited_once()
+
+
+async def test_optional_mode_switch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A later poll can switch SMART access from direct to sudo."""
+    connection = _connection()
+    basic = SimpleNamespace(exit_status=0, stdout="hostname=nas\n")
+    direct = SimpleNamespace(
+        exit_status=0, stdout="model=F4-425\nsmart=sdb|PASSED\nshare=public\n"
+    )
+    partial = SimpleNamespace(
+        exit_status=0, stdout="model=F4-425\nsmart_permission_denied=sdb\n"
+        "smart=sdb|PASSED\nshare=public\n"
+    )
+    sudo = SimpleNamespace(exit_status=0, stdout="smart=sdb|PASSED\n")
+    connection.run.side_effect = [basic, direct, basic, partial, sudo]
+    monkeypatch.setattr(asyncssh, "connect", AsyncMock(return_value=connection))
+    client = TerraMasterApiClient("nas.local", 22, "user", "password")
+    await client.async_get_data()
+    assert client._privileged_modes["smart"] == "direct"
+    await client.async_get_data()
+    assert client._privileged_modes == {
+        "smart": "sudo", "share": "direct", "model": "direct"
+    }
+    assert connection.run.await_args.kwargs["input"] == "password\n"
+
+
+async def test_partial_smart_remains_retryable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """SMART health plus a permission marker is not a successful collection."""
+    connection = _connection()
+    basic = SimpleNamespace(exit_status=0, stdout="hostname=nas\n")
+    partial = SimpleNamespace(
+        exit_status=0,
+        stdout="model=F4-425\nsmart_permission_denied=sdb\n"
+        "smart=sdb|PASSED\nshare=public\n",
+    )
+    denied = SimpleNamespace(exit_status=1, stderr="denied")
+    connection.run.side_effect = [basic, partial, denied]
+    monkeypatch.setattr(asyncssh, "connect", AsyncMock(return_value=connection))
+    client = TerraMasterApiClient("nas.local", 22, "user", "password")
+    result = await client.async_get_data()
+    assert result.hostname == "nas"
+    assert client._privileged_modes["smart"] is None
