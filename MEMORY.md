@@ -137,3 +137,7 @@ External deprecation warnings from the HA HTTP server and backoff have been obse
 Automated compatibility validates selected environments; the supported minimum is an explicit maintainer policy, not proof that older versions are incompatible. Hardware validation remains separate.
 
 For permanent validation, support and release rules, see AGENTS.md and CONTRIBUTING.md. Consult the generated [COMPATIBILITY.md](https://github.com/minimicro34/ha-terramaster/blob/compatibility-report/COMPATIBILITY.md) for automated results rather than recording changing CI metrics here.
+
+### Home Assistant Bluetooth test dependencies
+
+On 2026-12-21, SPC FlexC's unchanged integration failed in the Home Assistant test fixtures after habluetooth 10 removed `habluetooth.util.recover_adapter`. The older official pytest environments patch this symbol even for non-Bluetooth integrations. Following [SPC FlexC PR #69](https://github.com/minimicro34/ha-spc-flexc/pull/69), use `pytest-homeassistant[bluetooth]` so each matching plugin selects its own Bluetooth dependencies instead of a project-wide habluetooth pin. Home Assistant corrected the fixture in [core #199287](https://github.com/home-assistant/core/pull/199287) and moved the session-wide Bluetooth requirements into the plugin's base dependencies in [core #199302](https://github.com/home-assistant/core/pull/199302). Development requirement changes trigger the compatibility workflow on pull requests. Runtime requirements, supported versions and coverage thresholds are unchanged.
