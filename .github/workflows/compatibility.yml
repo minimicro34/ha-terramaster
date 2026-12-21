@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/compatibility.yml'
       - 'requirements_test.txt'
+      - 'custom_components/terramaster/**/*.py'
+      - 'custom_components/terramaster/manifest.json'
   workflow_dispatch:
   schedule:
     - cron: '37 6 * * *'
