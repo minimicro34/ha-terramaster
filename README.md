@@ -150,7 +150,7 @@ Confirmed during development:
 
 Reported by users:
 
-- TerraMaster F4-425 with TOS 7.0.1536 (direct SMART collection without `sudo`, tested with the 1.2.0 beta development code).
+- TerraMaster F4-425 with TOS 7.0.1536 (direct SMART collection without `sudo`, tested with the 1.2.0 beta development code); on TOS 7, the reporter of [PR #28](https://github.com/minimicro34/ha-terramaster/pull/28) confirmed the SMART temperature fix with Dell-OEM Seagate Exos drives.
 - TerraMaster F7-424 Pro with TOS 7.0.1536: SSH port 22 fix validated by the reporter of issue #10.
 - TerraMaster F4-425 Plus and Pro: NVMe monitoring support added in 1.2.0-beta1, pending hardware validation.
 
@@ -202,6 +202,10 @@ make check PYTHON=python
 The Python test suite requires at least **90% coverage** in CI. The XML report is generated locally as `coverage.xml`. JavaScript tests use Node.js 24 LTS in CI and are checked separately; the Python coverage percentage does not include JavaScript.
 
 ## Release history
+
+### 1.2.4
+
+Fix SMART temperature parsing for vendor-specific parenthesized RAW_VALUE suffixes. Thanks to [@dkrichun](https://github.com/dkrichun) for the fix and hardware validation reported in [PR #28](https://github.com/minimicro34/ha-terramaster/pull/28).
 
 ### 1.2.3
 
