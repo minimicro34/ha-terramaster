@@ -247,6 +247,13 @@ jobs:
               notes += "\n\n" + validation_section
           comparison_label = comparison_url.rsplit("/", 1)[-1]
           notes = notes.strip() + f"\n\n---\n\n**Full Changelog:** [{comparison_label}]({comparison_url})\n"
+          # GitHub renders contributor mentions as profile links in release notes.
+          notes = re.sub(
+              r"\[@(?P<login>[A-Za-z0-9][A-Za-z0-9-]*)\]\(https://github\.com/(?P=login)/?\)",
+              r"@\g<login>",
+              notes,
+              flags=re.IGNORECASE,
+          )
           Path("release-notes.md").write_text(notes, encoding="utf-8")
           PY
 
