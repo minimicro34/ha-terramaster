@@ -6,13 +6,12 @@ The format is based on Keep a Changelog.
 
 ---
 
-## [Unreleased]
+## [1.2.4] - 2026-12-27
 
 ### Fixed
 - Parse SMART attributes whose RAW_VALUE is followed by a parenthesized vendor suffix, such as Dell/Seagate Exos temperature readings (`37 (0 19 0 0 0)`) or airflow minimum/maximum annotations (`37 (Min/Max 34/41)`), instead of dropping the whole attribute row.
 
-### Validation
-- Regression coverage reproduces the Dell-OEM Seagate Exos SMART table observed on an F4-425 with TOS 7, where attribute 194 carried the `(0 19 0 0 0)` suffix and every disk temperature sensor was unavailable.
+Special thanks to [@dkrichun](https://github.com/dkrichun) for reporting and fixing the issue in [PR #28](https://github.com/minimicro34/ha-terramaster/pull/28), adding a regression test and confirming that disk temperatures were restored on an F4-425 running TOS 7 with Dell-OEM Seagate Exos drives.
 
 ## [1.2.3] - 2026-12-03
 
@@ -402,6 +401,7 @@ First stable release of TerraMaster TOS for Home Assistant, providing comprehens
 - Include the NAS username in supported connection URLs.
 - Improve entity organization and diagnostic information.
 
+[1.2.4]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.3...v1.2.4
 [1.2.3]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/minimicro34/ha-terramaster/compare/v1.2.0...v1.2.1
