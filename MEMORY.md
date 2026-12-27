@@ -44,6 +44,10 @@ References: PR #8, issue #10, release history and `api/client.py`.
 - Query NVMe controllers once, through their first namespace.
 - System disks may expose health information without supporting ordinary ATA metrics.
 
+### Vendor-specific SMART RAW_VALUE suffixes
+
+On 2026-12-27, [PR #28](https://github.com/minimicro34/ha-terramaster/pull/28) from @dkrichun identified an ATA SMART parsing failure on F4-425 with TOS 7 and Dell-OEM Seagate Exos 7E8 (ST4000NM016A-2HZ130, firmware CAJC). Some `smartctl -A` rows (attributes 194 and 190) have parenthesized vendor annotations following the numeric RAW_VALUE. The old end-of-line regex discarded them. The parser now accepts an optional final parenthesized suffix while preserving the numeric value, bare integers and existing counter handling. A regression test reproduces the reported table. The contributor reports all four disk temperatures restored on their NAS; this is community hardware evidence, not maintainer testing. Attribute 196 is absent on those drives and reallocation events may remain unavailable; do not fabricate missing metrics. The contributor's local Windows event-loop failures reportedly also reproduce on unmodified main; evaluate official CI independently.
+
 ### Lifetime counters
 
 - SMART attributes 241 and 242 are vendor-specific.
