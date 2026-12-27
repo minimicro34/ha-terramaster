@@ -6,6 +6,14 @@ The format is based on Keep a Changelog.
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Parse SMART attributes whose RAW_VALUE is followed by a parenthesized vendor suffix, such as Dell/Seagate Exos temperature readings (`37 (0 19 0 0 0)`) or airflow minimum/maximum annotations (`37 (Min/Max 34/41)`), instead of dropping the whole attribute row.
+
+### Validation
+- Regression coverage reproduces the Dell-OEM Seagate Exos SMART table observed on an F4-425 with TOS 7, where attribute 194 carried the `(0 19 0 0 0)` suffix and every disk temperature sensor was unavailable.
+
 ## [1.2.3] - 2026-12-03
 
 ### Fixed

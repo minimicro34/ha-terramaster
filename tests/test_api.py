@@ -425,6 +425,29 @@ def test_parse_nvme_disk() -> None:
     assert disk.total_written == 20000 * 512_000
 
 
+def test_parse_smart_attribute_vendor_suffix() -> None:
+    """Vendor suffixes after RAW_VALUE do not discard the attribute value."""
+    data = _client()._parse_output(  # noqa: SLF001
+        "physical_disk=sdb|ST4000NM016A-2HZ130|WS20YLCH|live|1953525168\n"
+        "smart=sdb|SMART overall-health self-assessment test result: PASSED\n"
+        "smart=sdb|  9 Power_On_Hours 0x0032 100 100 000 Old_age Always - 795\n"
+        "smart=sdb|188 Command_Timeout 0x0032 100 100 000 Old_age Always - 0 0 0\n"
+        "smart=sdb|190 Airflow_Temperature_Cel 0x0022 063 059 040 Old_age Always "
+        "- 37 (Min/Max 34/41)\n"
+        "smart=sdb|194 Temperature_Celsius 0x0022 037 041 000 Old_age Always "
+        "- 37 (0 19 0 0 0)\n"
+        "smart=sdb|199 UDMA_CRC_Error_Count 0x003e 200 200 000 Old_age Always - 0\n"
+        "smart=sdb|241 Total_LBAs_Written 0x0000 100 253 000 Old_age Offline "
+        "- 23585003950\n"
+    )
+
+    (disk,) = data.disks
+    assert disk.temperature == 37.0
+    assert disk.power_on_hours == 795
+    assert disk.udma_crc_errors == 0
+    assert disk.total_written == 23585003950 * 512
+
+
 async def test_tos4_partial_scsi_and_missing_model() -> None:
     """A permissive SCSI response must not hide a SATA permission failure."""
     client = _client()
