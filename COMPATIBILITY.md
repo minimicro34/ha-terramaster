@@ -2,6 +2,19 @@
 
 Newest runs first. Skipped runs do not invalidate earlier results.
 
+## 2026-12-28T17:12:08+00:00 — [run 52344662480, attempt 1](https://github.com/minimicro34/ha-terramaster/actions/runs/52344662480/attempts/1)
+
+Tested commit: `c6e2176314c0900c05e8498680362e2d0f017f0a`
+
+| Channel | HA | pytest plugin | Status | Tests | Coverage |
+|---|---|---|---|---|---|
+| stable | 2026.12.3 | 2026.12.3 | SKIPPED | — | — |
+| previous | 2026.11.3 | 2026.11.3 | SKIPPED | — | — |
+| beta | unavailable | — | NOT TESTED | — | — |
+| minimum | 2026.11.0 | 2026.11.0 | SKIPPED | — | — |
+
+Python target: 3.14. Coverage: non-blocking Python line coverage of the integration. Compare only equivalent test suites on the same commit. Missing or unsuccessful measurements are shown as —. Normal CI coverage thresholds remain unchanged.
+
 ## 2026-12-27T13:55:11+00:00 — [run 52118597569, attempt 1](https://github.com/minimicro34/ha-terramaster/actions/runs/52118597569/attempts/1)
 
 Tested commit: `c6e2176314c0900c05e8498680362e2d0f017f0a`
